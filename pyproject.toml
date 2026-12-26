@@ -1,0 +1,72 @@
+[project]
+name = "secret-scan"
+version = "0.1.0"
+description = "Thin Python wrapper around gitleaks for staged-commit secret gating"
+requires-python = ">=3.13"
+license = "MIT"
+dependencies = [
+    "pyyaml>=6.0",
+    "rich>=15.0.0",
+    "typer>=0.26.7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-mock>=3.14",
+    "ruff>=0.9",
+    "pyright>=1.1",
+]
+
+[project.scripts]
+secret-scan = "secret_scan.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/secret_scan"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit (security)
+    "UP",  # pyupgrade
+    "ANN", # flake8-annotations
+    "RUF", # ruff-specific
+]
+ignore = [
+    "ANN401",  # Dynamically typed expressions (Any) are discouraged — intentional for JSON parsing
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # Use of assert is fine in test code
+    "ANN",   # Type annotations are not required for test helpers (they are on test fns)
+]
+"src/secret_scan/cli.py" = [
+    "B008",  # typer.Argument/typer.Option in function defaults is the canonical Typer pattern
+]
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+strict_markers = true
+markers = [
+    "e2e: end-to-end tests that require gitleaks binary on PATH (skipped in hermetic CI)",
+]
